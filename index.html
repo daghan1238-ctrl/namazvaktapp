@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nûr - Namaz Vakti & Zikirmatik</title>
+
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome Icons for crisp, premium mobile icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Background overlay for dynamic day/night ambient color changes -->
+    <div id="dynamic-bg" class="bg-night"></div>
+    <div class="bg-stars"></div>
+    <div class="bg-aurora"></div>
+
+    <div class="app-container">
+        <!-- Top Status / Header Bar -->
+        <header class="app-header">
+            <div class="header-logo">
+                <span class="logo-icon"><i class="fa-solid fa-moon-stars"></i></span>
+                <div class="logo-text">
+                    <h1>Nûr</h1>
+                    <span id="hijri-date">1 Zilhicce 1447</span>
+                </div>
+            </div>
+            <button id="btn-location-select" class="header-action-btn">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="current-city-label">Yükleniyor...</span>
+                <i class="fa-solid fa-chevron-down city-chevron"></i>
+            </button>
+        </header>
+
+        <!-- FLOATING ADHAN BANNER -->
+        <div id="adhan-banner" class="adhan-banner-overlay hidden">
+            <div class="adhan-banner-content glass-card">
+                <div class="adhan-left-content">
+                    <span class="adhan-mosque-icon"><i class="fa-solid fa-mosque"></i></span>
+                    <div class="adhan-text-group">
+                        <h4>Ezan Okunuyor...</h4>
+                        <p><span id="adhan-prayer-name">Öğle</span> Vakti Girdi</p>
+                    </div>
+                </div>
+                <button id="btn-mute-adhan" class="adhan-mute-btn">
+                    <i class="fa-solid fa-volume-xmark"></i> Sustur
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="app-content">
+
+            <!-- SECTION 1: DASHBOARD TAB -->
+            <section id="tab-dashboard" class="tab-panel active">
+                <!-- Main Countdown Widget -->
+                <div class="countdown-widget glass-card">
+                    <div class="next-prayer-info">
+                        <span class="info-label">Bir Sonraki Vakit</span>
+                        <h2 id="next-prayer-name" class="prayer-title">İmsak</h2>
+                    </div>
+
+                    <!-- Circular Progress Timer -->
+                    <div class="timer-progress-container">
+                        <svg class="progress-ring" width="200" height="200">
+                            <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="12"
+                                fill="transparent" r="85" cx="100" cy="100" />
+                            <circle id="countdown-progress" class="progress-ring__circle" stroke="url(#timer-gradient)"
+                                stroke-width="12" stroke-linecap="round" fill="transparent" r="85" cx="100" cy="100" />
+                            <defs>
+                                <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ff9a9e" id="gradient-start" />
+                                    <stop offset="100%" stop-color="#fecfef" id="gradient-end" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="timer-text-content">
+                            <span id="countdown-timer" class="timer-clock">00:00:00</span>
+                            <span id="current-time" class="current-clock">10:18</span>
+                        </div>
+                    </div>
+
+                    <div class="current-prayer-status">
+                        <p><strong id="active-prayer-badge">Sabah</strong> vaktindeyiz</p>
+                    </div>
+                </div>
+
+                <!-- 5 Times Prayer List -->
+                <div class="prayer-times-list">
+                    <h3 class="section-title">Bugünün Vakitleri</h3>
+
+                    <div class="prayer-rows">
+                        <div class="prayer-row-card glass-card" data-prayer="imsak">
+                            <div class="prayer-row-left">
+                                <span class="row-icon"><i class="fa-solid fa-moon"></i></span>
+                                <span class="row-name">İmsak</span>
+                            </div>
+                            <div class="prayer-row-right">
+                                <span class="row-time" id="time-imsak">03:45</span>
+                                <button class="row-bell" data-bell="imsak"><i class="fa-regular fa-bell"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="prayer-row-card glass-card" data-prayer="gunes">
+                            <div class="prayer-row-left">
+                                <span class="row-icon"><i class="fa-solid fa-brightness"></i></span>
+                                <span class="row-name">Güneş</span>
+                            </div>
+                            <div class="prayer-row-right">
+                                <span class="row-time" id="time-gunes">05:24</span>
+                                <button class="row-bell" data-bell="gunes"><i
+                                        class="fa-regular fa-bell-slash text-muted"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="prayer-row-card glass-card" data-prayer="ogle">
+                            <div class="prayer-row-left">
+                                <span class="row-icon"><i class="fa-solid fa-sun"></i></span>
+                                <span class="row-name">Öğle</span>
+                            </div>
+                            <div class="prayer-row-right">
+                                <span class="row-time" id="time-ogle">13:12</span>
+                                <button class="row-bell" data-bell="ogle"><i class="fa-regular fa-bell"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="prayer-row-card glass-card" data-prayer="ikindi">
+                            <div class="prayer-row-left">
+                                <span class="row-icon"><i class="fa-solid fa-cloud-sun"></i></span>
+                                <span class="row-name">İkindi</span>
+                            </div>
+                            <div class="prayer-row-right">
+                                <span class="row-time" id="time-ikindi">17:05</span>
+                                <button class="row-bell" data-bell="ikindi"><i class="fa-regular fa-bell"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="prayer-row-card glass-card" data-prayer="aksam">
+                            <div class="prayer-row-left">
+                                <span class="row-icon"><i class="fa-solid fa-sunset"></i></span>
+                                <span class="row-name">Akşam</span>
+                            </div>
+                            <div class="prayer-row-right">
+                                <span class="row-time" id="time-aksam">20:32</span>
+                                <button class="row-bell" data-bell="aksam"><i class="fa-regular fa-bell"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="prayer-row-card glass-card" data-prayer="yatsi">
+                            <div class="prayer-row-left">
+                                <span class="row-icon"><i class="fa-solid fa-stars"></i></span>
+                                <span class="row-name">Yatsı</span>
+                            </div>
+                            <div class="prayer-row-right">
+                                <span class="row-time" id="time-yatsi">22:08</span>
+                                <button class="row-bell" data-bell="yatsi"><i class="fa-regular fa-bell"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Card (Hadith / Verse / Quote) -->
+                <div class="daily-inspiration-card glass-card">
+                    <div class="card-header-badge">
+                        <i class="fa-solid fa-pen-fancy"></i> Günün Ayeti
+                    </div>
+                    <blockquote id="daily-quote-text">
+                        "Şüphesiz namaz, müminler üzerine belirli vakitlere bağlanmış bir farzdır."
+                    </blockquote>
+                    <cite id="daily-quote-source">Nisâ Suresi, 103. Ayet</cite>
+                    <div class="card-actions">
+                        <button class="card-action-btn" id="btn-share-quote"><i class="fa-regular fa-share-nodes"></i>
+                            Paylaş</button>
+                        <button class="card-action-btn" id="btn-next-quote"><i
+                                class="fa-solid fa-arrow-right-arrow-left"></i> Değiştir</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: ZIKIRMATIK (TASBIH) TAB -->
+            <section id="tab-zikirmatik" class="tab-panel">
+                <div class="zikir-selector-container glass-card">
+                    <label for="zikir-select" class="zikir-label">Zikir Seçin:</label>
+                    <div class="select-wrapper">
+                        <select id="zikir-select">
+                            <option value="Subhanallah">Sübhanallah (33 Defa)</option>
+                            <option value="Elhamdulillah">Elhamdülillah (33 Defa)</option>
+                            <option value="AllahuEkber">Allahu Ekber (33 Defa)</option>
+                            <option value="La ilahe illallah">Lâ ilâhe illallâh (Sınırsız)</option>
+                            <option value="Estagfirullah">Estağfirullah (Sınırsız)</option>
+                            <option value="Subhanallahi ve bihamdihi">Sübhanallahi ve bihamdihi (Sınırsız)</option>
+                            <option value="custom">Özel Zikir Ekle...</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div id="custom-zikir-input-group" class="custom-input-group hidden">
+                        <input type="text" id="custom-zikir-name" placeholder="Zikir Adı">
+                        <input type="number" id="custom-zikir-target" placeholder="Hedef Sayı (Opsiyonel)" min="1">
+                    </div>
+                </div>
+
+                <!-- Neumorphic Tasbih Widget -->
+                <div class="tasbih-widget glass-card">
+                    <!-- Progress Bar / Counter Stats -->
+                    <div class="tasbih-stats">
+                        <div class="stat-box">
+                            <span class="stat-num" id="tasbih-total">0</span>
+                            <span class="stat-label">Toplam Zikir</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-box">
+                            <span class="stat-num" id="tasbih-target-val">33</span>
+                            <span class="stat-label">Hedef</span>
+                        </div>
+                    </div>
+
+                    <!-- Main Circular Clicker Button -->
+                    <div class="clicker-container">
+                        <button id="btn-tasbih-click" class="tasbih-btn">
+                            <div class="btn-ripple-effect"></div>
+                            <span id="tasbih-counter">0</span>
+                            <span class="click-instruction">Dokun</span>
+                        </button>
+                    </div>
+
+                    <!-- Tasbih Controls -->
+                    <div class="tasbih-controls">
+                        <button id="btn-tasbih-sound" class="tasbih-control-btn active" title="Ses">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button id="btn-tasbih-vibrate" class="tasbih-control-btn active" title="Titreşim">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </button>
+                        <button id="btn-tasbih-reset" class="tasbih-control-btn danger" title="Sıfırla">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: QIBLA COMPASS TAB -->
+            <section id="tab-pusula" class="tab-panel">
+                <div class="compass-widget glass-card">
+                    <div class="compass-header">
+                        <h2>Kıble Açısı</h2>
+                        <span id="qibla-angle-value">Yükleniyor...</span>
+                    </div>
+
+                    <!-- Compass Visual Disk -->
+                    <div class="compass-disk-container">
+                        <div class="compass-calibration-warning hidden" id="compass-warning">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <p>Sensörlerin doğru çalışması için telefonunuzu yatay tutun ve 8 şeklinde sallayın.</p>
+                        </div>
+
+                        <div class="compass-dial" id="compass-dial">
+                            <!-- N, E, S, W Indicators -->
+                            <div class="direction-indicator n">K</div>
+                            <div class="direction-indicator e">D</div>
+                            <div class="direction-indicator s">G</div>
+                            <div class="direction-indicator w">B</div>
+
+                            <!-- Internal compass degree marks -->
+                            <div class="compass-ring-ticks"></div>
+
+                            <!-- Qibla Arrow Pointer -->
+                            <div class="qibla-pointer" id="qibla-pointer">
+                                <i class="fa-solid fa-kaaba"></i>
+                                <span class="qibla-line"></span>
+                            </div>
+
+                            <!-- Center cap -->
+                            <div class="compass-center"></div>
+                        </div>
+                        <div class="north-needle" id="north-needle"></div>
+                    </div>
+
+                    <div class="compass-footer">
+                        <p id="compass-instruction-text">
+                            Pusulanın çalışması için cihaz yönelim sensörü gereklidir.
+                        </p>
+                        <button id="btn-compass-permission" class="primary-btn hidden">
+                            Pusulayı Etkinleştir
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: DUALAR & ESMA TAB -->
+            <section id="tab-dualar" class="tab-panel">
+                <!-- Tab sub-navigation -->
+                <div class="sub-tab-nav">
+                    <button class="sub-tab-btn active" data-sub="dualar">Şifalı Dualar</button>
+                    <button class="sub-tab-btn" data-sub="esma">Esmaül Hüsna</button>
+                </div>
+
+                <!-- Sub-panel: Dualar -->
+                <div id="sub-panel-dualar" class="sub-panel-content active">
+                    <div class="search-box-container">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="dua-search-input" placeholder="Dua veya Sure ara...">
+                    </div>
+
+                    <div class="dualar-list" id="dualar-list-container">
+                        <!-- Duas list will be generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Sub-panel: Esmaül Hüsna -->
+                <div id="sub-panel-esma" class="sub-panel-content">
+                    <div class="search-box-container">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="esma-search-input" placeholder="Esma veya anlam ara...">
+                    </div>
+
+                    <div class="esma-grid" id="esma-grid-container">
+                        <!-- Esma cards will be generated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="app-navigation-bar">
+            <button class="nav-item active" data-tab="dashboard">
+                <i class="fa-solid fa-dharmachakra"></i>
+                <span>Namaz</span>
+            </button>
+            <button class="nav-item" data-tab="zikirmatik">
+                <i class="fa-solid fa-hands-praying"></i>
+                <span>Zikirmatik</span>
+            </button>
+            <button class="nav-item" data-tab="pusula">
+                <i class="fa-solid fa-compass"></i>
+                <span>Kıble</span>
+            </button>
+            <button class="nav-item" data-tab="dualar">
+                <i class="fa-solid fa-book-quran"></i>
+                <span>Dualar</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- FULL SCREEN LOCATION SELECTOR MODAL -->
+    <div id="location-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3>📍 Şehir Seçimi</h3>
+                <button id="btn-close-location" class="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="location-modes">
+                <button id="btn-use-gps" class="gps-mode-btn">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <span>GPS ile Otomatik Konum Bul</span>
+                </button>
+            </div>
+
+            <div class="modal-divider"><span>Veya Manuel Seç</span></div>
+
+            <div class="modal-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="city-search-input" placeholder="Şehir adı yazın... (Örn: Istanbul, Ankara)">
+            </div>
+
+            <div class="city-suggestions-list" id="city-list-results">
+                <!-- Suggested Turkish cities list -->
+            </div>
+        </div>
+    </div>
+
+    <!-- DUA/ESMA DETAIL BOTTOM SHEET -->
+    <div id="detail-sheet" class="sheet-overlay hidden">
+        <div class="sheet-content glass-card">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h3 id="sheet-title">Dua Başlığı</h3>
+                <button id="btn-close-sheet" class="sheet-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sheet-body">
+                <div class="arabic-text" id="sheet-arabic">
+                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </div>
+                <div class="divider-line"></div>
+                <div class="detail-section">
+                    <h4>Okunuşu</h4>
+                    <p id="sheet-pronunciation" class="pronunciation-text">Okunuşu buraya gelecek...</p>
+                </div>
+                <div class="detail-section">
+                    <h4>Meali (Anlamı)</h4>
+                    <p id="sheet-meaning" class="meaning-text">Anlamı buraya gelecek...</p>
+                </div>
+                <div class="detail-section" id="sheet-benefits-container">
+                    <h4>Fazileti</h4>
+                    <p id="sheet-benefits" class="benefits-text">Faziletleri buraya gelecek...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1744 @@
+/* ==========================================================================
+   NÛR - PRAYER TIMES & TASBIH APP DESIGN SYSTEM
+   ========================================================================== */
+
+/* --- Custom Variables & Theme Tokens --- */
+:root {
+    /* Color Palette */
+    --gold-primary: hsl(43, 96%, 56%);
+    --gold-glow: hsl(43, 96%, 56%, 0.4);
+    --gold-dark: hsl(36, 96%, 45%);
+    --emerald-green: hsl(158, 64%, 52%);
+    --emerald-glow: hsla(158, 64%, 52%, 0.4);
+
+    /* Text Colors */
+    --text-primary: rgba(255, 255, 255, 0.96);
+    --text-secondary: rgba(255, 255, 255, 0.65);
+    --text-muted: rgba(255, 255, 255, 0.4);
+
+    /* Glassmorphism Specs */
+    --glass-bg: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-glow-white: rgba(255, 255, 255, 0.03);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+
+    /* Fonts */
+    --font-heading: 'Outfit', 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    /* Transition Speed */
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-fast: all 0.2s ease;
+}
+
+/* --- Base Resets & Global Styles --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #050811;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- Dynamic Day/Night Backgrounds --- */
+#dynamic-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -3;
+    transition: var(--transition-smooth);
+}
+
+/* Morning Gradient (Imsek / Sabah) */
+.bg-morning {
+    background: linear-gradient(135deg, #10061e 0%, #2f1b47 40%, #e25f38 100%);
+}
+
+/* Day Gradient (Gunes / Ogle) */
+.bg-day {
+    background: linear-gradient(135deg, #0e1e38 0%, #153c6e 50%, #3a7bd5 100%);
+}
+
+/* Evening/Sunset Gradient (Ikindi / Aksam) */
+.bg-sunset {
+    background: linear-gradient(135deg, #0a0614 0%, #1a0f30 35%, #8d2e46 75%, #f17a41 100%);
+}
+
+/* Night Gradient (Yatsi) */
+.bg-night {
+    background: linear-gradient(135deg, #020205 0%, #080f21 50%, #162447 100%);
+}
+
+/* Parallax Cosmic Background Elements */
+.bg-stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    background-image:
+        radial-gradient(white, rgba(255, 255, 255, .2) 2px, transparent 40px),
+        radial-gradient(white, rgba(255, 255, 255, .15) 1px, transparent 30px),
+        radial-gradient(white, rgba(255, 255, 255, .1) 2px, transparent 20px);
+    background-size: 550px 550px, 350px 350px, 250px 250px;
+    background-position: 0 0, 40px 60px, 130px 270px;
+    opacity: 0.18;
+    transition: var(--transition-smooth);
+}
+
+.bg-aurora {
+    position: fixed;
+    top: -20%;
+    left: -20%;
+    width: 140%;
+    height: 140%;
+    z-index: -1;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.08) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 100%);
+    animation: aurora-flow 25s infinite alternate ease-in-out;
+}
+
+@keyframes aurora-flow {
+    0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+
+    50% {
+        transform: translate(-5%, 8%) rotate(60deg) scale(1.1);
+    }
+
+    100% {
+        transform: translate(5%, -5%) rotate(-60deg) scale(0.9);
+    }
+}
+
+/* --- App Layout Shell (Device-Friendly Frame) --- */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    background: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0 100px rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(2px);
+    border-left: 1px solid rgba(255, 255, 255, 0.03);
+    border-right: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* Notch & Safe Area Compatibility */
+@supports (padding-top: env(safe-area-inset-top)) {
+    .app-header {
+        padding-top: calc(env(safe-area-inset-top) + 12px) !important;
+    }
+
+    .app-navigation-bar {
+        padding-bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
+        height: calc(env(safe-area-inset-bottom) + 68px) !important;
+    }
+}
+
+/* --- App Header Component --- */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px 10px 20px;
+    z-index: 10;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, transparent 100%);
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    font-size: 1.6rem;
+    color: var(--gold-primary);
+    filter: drop-shadow(0 0 8px var(--gold-glow));
+    animation: pulse-glow 3s infinite alternate ease-in-out;
+}
+
+.logo-text h1 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #ffffff 0%, #d4af37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-text span {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    display: block;
+    margin-top: -1px;
+}
+
+/* Location Selector Button */
+.header-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: var(--transition-fast);
+}
+
+.header-action-btn:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.header-action-btn i {
+    color: var(--gold-primary);
+}
+
+.city-chevron {
+    font-size: 0.65rem;
+    opacity: 0.7;
+    margin-left: 2px;
+}
+
+/* --- Scrollable Content Container --- */
+.app-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 20px 85px 20px;
+    /* space for absolute floating bottom nav */
+    scrollbar-width: none;
+    /* Hide scrollbar Firefox */
+}
+
+.app-content::-webkit-scrollbar {
+    display: none;
+    /* Hide scrollbar Chrome/Safari */
+}
+
+/* --- Panel Transitions (Tabs) --- */
+.tab-panel {
+    display: none;
+    animation: fade-slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+@keyframes fade-slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* --- Premium Reusable Glassmorphism Card --- */
+.glass-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 22px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* --- SECTION 1: DASHBOARD TAB --- */
+
+/* Countdown / Clock Widget */
+.countdown-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 26px 20px;
+}
+
+.next-prayer-info {
+    margin-bottom: 12px;
+}
+
+.info-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 500;
+}
+
+.prayer-title {
+    font-family: var(--font-heading);
+    font-size: 2.1rem;
+    font-weight: 800;
+    margin-top: 2px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(to right, #ffffff, var(--gold-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Circular Progress Timer */
+.timer-progress-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.progress-ring {
+    transform: rotate(-90deg);
+    position: absolute;
+}
+
+.progress-ring__circle {
+    transition: stroke-dashoffset 0.35s;
+    transform-origin: 50% 50%;
+}
+
+.timer-text-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+}
+
+.timer-clock {
+    font-family: var(--font-heading);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+}
+
+.current-clock {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+
+.current-prayer-status {
+    margin-top: 15px;
+}
+
+.current-prayer-status p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+#active-prayer-badge {
+    color: var(--gold-primary);
+    font-weight: 600;
+    text-shadow: 0 0 6px var(--gold-glow);
+}
+
+/* 5 Times Prayer List */
+.section-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.2px;
+    color: var(--text-primary);
+}
+
+.prayer-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.prayer-row-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    margin-bottom: 0;
+    border-radius: 18px;
+    transition: var(--transition-smooth);
+}
+
+.prayer-row-card.active-now {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border-color: rgba(212, 175, 55, 0.4);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+}
+
+.prayer-row-card.active-now .row-name {
+    color: var(--gold-primary);
+    font-weight: 700;
+}
+
+.prayer-row-card.active-now .row-icon {
+    background: rgba(212, 175, 55, 0.2);
+    color: var(--gold-primary);
+}
+
+.prayer-row-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.row-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: var(--transition-fast);
+}
+
+.row-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.prayer-row-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.row-time {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.row-bell {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+}
+
+.row-bell:active {
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(0.9);
+}
+
+.row-bell.active {
+    color: var(--gold-primary);
+}
+
+/* Daily Inspiration Card */
+.daily-inspiration-card {
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.card-header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(212, 175, 55, 0.15);
+    color: var(--gold-primary);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+#daily-quote-text {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+#daily-quote-source {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    text-align: right;
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+.card-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.card-action-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: var(--transition-fast);
+}
+
+.card-action-btn:active {
+    background: rgba(255, 255, 255, 0.12);
+    transform: scale(0.95);
+    color: var(--text-primary);
+}
+
+/* --- SECTION 2: ZIKIRMATIK (TASBIH) TAB --- */
+
+.zikir-selector-container {
+    padding: 16px 20px;
+}
+
+.zikir-label {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.select-wrapper select {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    color: var(--text-primary);
+    padding: 12px 16px;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    appearance: none;
+    cursor: pointer;
+    font-weight: 500;
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+.select-wrapper select:focus {
+    border-color: var(--gold-primary);
+}
+
+.select-wrapper i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+.custom-input-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    animation: fade-slide-up 0.3s ease forwards;
+}
+
+.custom-input-group.hidden {
+    display: none;
+}
+
+.custom-input-group input {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: var(--text-primary);
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+.custom-input-group input:focus {
+    border-color: var(--gold-primary);
+}
+
+/* Premium Neumorphic Tasbih Widget */
+.tasbih-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px;
+}
+
+.tasbih-stats {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.stat-box {
+    text-align: center;
+    flex: 1;
+}
+
+.stat-num {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.stat-label {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Neumorphic Click Button */
+.clicker-container {
+    margin-bottom: 26px;
+    position: relative;
+}
+
+.tasbih-btn {
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border: 6px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+        inset 0 4px 6px rgba(255, 255, 255, 0.15),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.3),
+        0 12px 28px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+.tasbih-btn:active {
+    transform: scale(0.95);
+    box-shadow:
+        inset 0 6px 12px rgba(0, 0, 0, 0.6),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.05),
+        0 6px 15px rgba(0, 0, 0, 0.3);
+    background: radial-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 100%);
+}
+
+#tasbih-counter {
+    font-family: var(--font-heading);
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1;
+    z-index: 2;
+    transition: transform 0.1s ease;
+}
+
+.tasbih-btn:active #tasbih-counter {
+    transform: scale(0.9);
+}
+
+.click-instruction {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 6px;
+    z-index: 2;
+}
+
+/* Button click ripple effect */
+.btn-ripple-effect {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    opacity: 0;
+}
+
+.tasbih-btn.clicked .btn-ripple-effect {
+    animation: tasbih-ripple 0.3s ease-out;
+}
+
+@keyframes tasbih-ripple {
+    0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+    }
+}
+
+/* Zikirmatik controls */
+.tasbih-controls {
+    display: flex;
+    gap: 16px;
+}
+
+.tasbih-control-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+}
+
+.tasbih-control-btn:active {
+    transform: scale(0.9);
+}
+
+.tasbih-control-btn.active {
+    background: rgba(212, 175, 55, 0.15);
+    border-color: rgba(212, 175, 55, 0.3);
+    color: var(--gold-primary);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+}
+
+.tasbih-control-btn.danger:active {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: hsl(0, 84%, 60%);
+}
+
+/* --- SECTION 3: QIBLA COMPASS TAB --- */
+
+.compass-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.compass-header h2 {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+#qibla-angle-value {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--gold-primary);
+    display: block;
+    margin-top: 2px;
+    text-shadow: 0 0 8px var(--gold-glow);
+}
+
+/* Compass Disk Container */
+.compass-disk-container {
+    width: 230px;
+    height: 230px;
+    margin: 26px 0;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.compass-calibration-warning {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 8, 17, 0.85);
+    border-radius: 50%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.compass-calibration-warning.hidden {
+    display: none;
+}
+
+.compass-calibration-warning i {
+    font-size: 1.6rem;
+    color: var(--gold-primary);
+    margin-bottom: 8px;
+}
+
+.compass-calibration-warning p {
+    font-size: 0.72rem;
+    color: var(--text-primary);
+    line-height: 1.4;
+}
+
+.compass-dial {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.06) 80%, rgba(255, 255, 255, 0.08) 100%);
+    border: 6px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.4),
+        inset 0 0 20px rgba(255, 255, 255, 0.05);
+    transition: transform 0.2s cubic-bezier(0.1, 0.8, 0.3, 1);
+    /* responsive spin */
+}
+
+/* North Needle (Stays upright, pointing north in relation to device) */
+.north-needle {
+    position: absolute;
+    width: 14px;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+    transition: transform 0.2s cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+
+.north-needle::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 35px solid #ff4757;
+    /* red pointer to North */
+    filter: drop-shadow(0 0 6px rgba(255, 71, 87, 0.4));
+}
+
+.north-needle::after {
+    content: 'N';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #ff4757;
+}
+
+/* Cardinal Directions inside the rotating Dial */
+.direction-indicator {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+}
+
+.direction-indicator.n {
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-primary);
+}
+
+.direction-indicator.e {
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.direction-indicator.s {
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.direction-indicator.w {
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* Qibla pointer in rotating dial */
+.qibla-pointer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+}
+
+.qibla-pointer i {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4rem;
+    color: var(--gold-primary);
+    filter: drop-shadow(0 0 8px var(--gold-glow));
+    z-index: 10;
+}
+
+.qibla-line {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 55px;
+    background: linear-gradient(to top, transparent, var(--gold-primary));
+}
+
+.compass-center {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: #0f172a;
+    border: 3px solid var(--text-secondary);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    z-index: 6;
+}
+
+.compass-footer p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    padding: 0 15px;
+}
+
+.primary-btn {
+    margin-top: 14px;
+    background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 100%);
+    border: none;
+    color: #000;
+    padding: 10px 22px;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 15px var(--gold-glow);
+    transition: var(--transition-fast);
+}
+
+.primary-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 8px var(--gold-glow);
+}
+
+.primary-btn.hidden {
+    display: none;
+}
+
+/* --- SECTION 4: DUALAR & ESMA TAB --- */
+
+.sub-tab-nav {
+    display: flex;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 4px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sub-tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.sub-tab-btn.active {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sub-panel-content {
+    display: none;
+}
+
+.sub-panel-content.active {
+    display: block;
+    animation: fade-slide-up 0.4s ease forwards;
+}
+
+/* Search Box styling */
+.search-box-container {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px 16px;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.search-box-container i {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.search-box-container input {
+    background: transparent;
+    border: none;
+    flex: 1;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.search-box-container input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Dualar List cards */
+.dualar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dua-row-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    margin-bottom: 0;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.dua-row-card:active {
+    transform: scale(0.97);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.dua-info h4 {
+    font-family: var(--font-heading);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.dua-info p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+
+.dua-row-card i {
+    font-size: 0.85rem;
+    opacity: 0.5;
+    transition: var(--transition-fast);
+}
+
+.dua-row-card:active i {
+    transform: translateX(4px);
+    opacity: 1;
+    color: var(--gold-primary);
+}
+
+/* Esmaül Hüsna Grid */
+.esma-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.esma-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    margin-bottom: 0;
+    border-radius: 18px;
+}
+
+.esma-card:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.esma-arabic {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    font-family: Georgia, serif;
+    color: var(--gold-primary);
+    font-weight: 500;
+}
+
+.esma-turkish {
+    font-family: var(--font-heading);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.esma-meaning {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    line-height: 1.3;
+}
+
+/* --- BOTTOM FLOATING GLASS NAVIGATION BAR --- */
+.app-navigation-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 72px;
+    background: rgba(10, 15, 30, 0.82);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 100;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 4px 10px;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    flex: 1;
+    height: 100%;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: var(--transition-fast);
+    position: relative;
+    gap: 4px;
+}
+
+.nav-item i {
+    font-size: 1.25rem;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.nav-item span {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: var(--transition-fast);
+}
+
+.nav-item.active {
+    color: var(--gold-primary);
+}
+
+.nav-item.active i {
+    transform: translateY(-4px) scale(1.15);
+    filter: drop-shadow(0 0 6px var(--gold-glow));
+}
+
+.nav-item.active span {
+    opacity: 1;
+    transform: translateY(-2px);
+}
+
+/* Hover Accent Bar */
+.nav-item::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    width: 0%;
+    height: 3px;
+    background: var(--gold-primary);
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--gold-glow);
+    transition: var(--transition-fast);
+}
+
+.nav-item.active::after {
+    width: 25px;
+}
+
+/* --- OVERLAY MODALS AND SHEETS --- */
+
+/* Modal Backdrop */
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 1000;
+    display: flex;
+    align-items: flex-end;
+    /* Mobile Bottom Dialog style */
+    justify-content: center;
+    transition: opacity 0.35s ease;
+}
+
+.modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    width: 100%;
+    max-height: 80%;
+    border-radius: 30px 30px 0 0;
+    border-bottom: none;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-overlay:not(.hidden) .modal-content {
+    transform: translateY(0);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.modal-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.modal-close-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+}
+
+.modal-close-btn:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.gps-mode-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    color: var(--text-primary);
+    padding: 14px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.gps-mode-btn:active {
+    transform: scale(0.98);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.gps-mode-btn i {
+    color: var(--emerald-green);
+    font-size: 1.1rem;
+    filter: drop-shadow(0 0 6px var(--emerald-glow));
+}
+
+.modal-divider {
+    text-align: center;
+    margin: 18px 0;
+    position: relative;
+}
+
+.modal-divider::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 1;
+}
+
+.modal-divider span {
+    background: #0f1322;
+    padding: 0 14px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    position: relative;
+    z-index: 2;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.modal-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+}
+
+.modal-search i {
+    color: var(--text-secondary);
+}
+
+.modal-search input {
+    background: transparent;
+    border: none;
+    flex: 1;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.city-suggestions-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 20px;
+}
+
+.city-suggestions-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.city-suggestions-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.city-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 14px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: var(--transition-fast);
+}
+
+.city-item:active {
+    background: rgba(212, 175, 55, 0.12);
+    border-color: rgba(212, 175, 55, 0.25);
+    color: var(--gold-primary);
+}
+
+/* Detail Bottom Sheet overlay */
+.sheet-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 1005;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transition: opacity 0.35s ease;
+}
+
+.sheet-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sheet-content {
+    width: 100%;
+    max-height: 85%;
+    border-radius: 30px 30px 0 0;
+    border-bottom: none;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet-overlay:not(.hidden) .sheet-content {
+    transform: translateY(0);
+}
+
+.sheet-handle {
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+    margin: -10px auto 14px auto;
+}
+
+.sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.sheet-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gold-primary);
+}
+
+.sheet-close-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 30px;
+}
+
+.sheet-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sheet-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.arabic-text {
+    font-size: 1.8rem;
+    line-height: 1.6;
+    text-align: center;
+    padding: 16px 10px;
+    font-family: Georgia, serif;
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    margin-bottom: 16px;
+    direction: rtl;
+    color: var(--text-primary);
+}
+
+.divider-line {
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 16px 0;
+}
+
+.detail-section {
+    margin-bottom: 16px;
+}
+
+.detail-section h4 {
+    font-size: 0.78rem;
+    color: var(--gold-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.pronunciation-text {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.meaning-text,
+.benefits-text {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.sheet-body.hidden {
+    display: none;
+}
+
+/* --- UTILITY CLASSES --- */
+.hidden {
+    display: none !important;
+}
+
+.text-muted {
+    opacity: 0.5;
+}
+
+/* --- KEYFRAME ANIMATIONS --- */
+@keyframes pulse-glow {
+    from {
+        opacity: 0.8;
+        transform: scale(0.97);
+        filter: drop-shadow(0 0 6px var(--gold-glow));
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 14px var(--gold-glow));
+    }
+}
+
+/* --- ADHAN PLAYING BANNER --- */
+.adhan-banner-overlay {
+    position: absolute;
+    top: 76px; /* just below header */
+    left: 20px;
+    right: 20px;
+    z-index: 500;
+    transform: translateY(-130%);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    pointer-events: none;
+}
+
+.adhan-banner-overlay:not(.hidden) {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: all;
+}
+
+.adhan-banner-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px !important;
+    background: rgba(15, 23, 42, 0.82) !important;
+    border: 1.5px solid rgba(212, 175, 55, 0.35) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(212, 175, 55, 0.15) !important;
+    margin-bottom: 0 !important;
+}
+
+.adhan-left-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.adhan-mosque-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(212, 175, 55, 0.15);
+    border-radius: 50%;
+    color: var(--gold-primary);
+    font-size: 1.15rem;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    animation: mosque-pulse 2s infinite alternate ease-in-out;
+}
+
+.adhan-text-group h4 {
+    font-family: var(--font-heading);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.adhan-text-group p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 1px;
+}
+
+#adhan-prayer-name {
+    color: var(--gold-primary);
+    font-weight: 700;
+}
+
+.adhan-mute-btn {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #ef4444;
+    padding: 8px 14px;
+    border-radius: 14px;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition-fast);
+}
+
+.adhan-mute-btn:active {
+    transform: scale(0.95);
+    background: rgba(239, 68, 68, 0.3);
+}
+
+@keyframes mosque-pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4);
+    }
+    100% {
+        transform: scale(1.08);
+        box-shadow: 0 0 10px 4px rgba(212, 175, 55, 0.15);
+    }
+}
